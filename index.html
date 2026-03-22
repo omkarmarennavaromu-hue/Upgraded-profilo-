@@ -1,0 +1,738 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Omkar · Full Stack Alchemist</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-base: #0f0f0f;
+      --bg-elevated: #14141a;
+      --accent: #ff3b3b;
+      --accent-glow: rgba(255, 59, 59, 0.5);
+      --text-primary: #f0f0f0;
+      --text-secondary: #b0b0c0;
+      --glass-bg: rgba(20, 20, 30, 0.55);
+      --glass-border: rgba(255, 59, 59, 0.25);
+      --card-radius: 2rem;
+      --transition-smooth: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* canvas particles background */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* glass navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(15, 15, 15, 0.7);
+      border-bottom: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ff3b3b, #ff8a5c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: 0.2s;
+      font-size: 1rem;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* sections */
+    section {
+      padding: 6rem 0;
+      position: relative;
+      z-index: 2;
+    }
+    h2 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      letter-spacing: -0.02em;
+      border-left: 5px solid var(--accent);
+      padding-left: 1.5rem;
+    }
+
+    /* hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .hero-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+    }
+    .hero-left {
+      flex: 1.2;
+    }
+    .hero-right {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ff3b3b, #ffaa66);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .type-wrapper {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 500;
+      margin: 1.2rem 0;
+      color: var(--accent);
+    }
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      background: var(--accent);
+      margin-left: 4px;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%,100%{ opacity: 1; }
+      50%{ opacity: 0; }
+    }
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      margin: 2rem 0 1.8rem;
+      flex-wrap: wrap;
+    }
+    .btn-primary, .btn-secondary {
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f0f0f;
+      box-shadow: 0 0 15px rgba(255,59,59,0.4);
+    }
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px var(--accent);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .btn-secondary:hover {
+      background: rgba(255,59,59,0.1);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255,59,59,0.2);
+    }
+    .social-links {
+      display: flex;
+      gap: 1.8rem;
+      margin-top: 1.2rem;
+    }
+    .social-links a {
+      color: #ccc;
+      font-size: 1.8rem;
+      transition: 0.2s;
+    }
+    .social-links a:hover {
+      color: var(--accent);
+      transform: translateY(-4px);
+    }
+    /* anime avatar glass card */
+    .avatar-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 2rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(255,59,59,0.4);
+      box-shadow: 0 20px 35px -10px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,59,59,0.2);
+      animation: float 5s infinite ease-in-out;
+    }
+    .avatar-card img {
+      width: 280px;
+      height: auto;
+      display: block;
+      border-radius: 1.5rem;
+      background: linear-gradient(145deg, #1e1e2a, #0a0a0e);
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* about */
+    .about-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3rem;
+    }
+    .about-left, .about-right {
+      flex: 1;
+    }
+    .stat-badge {
+      display: flex;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .stat-card {
+      background: rgba(255,59,59,0.12);
+      border-radius: 2rem;
+      padding: 0.5rem 1.5rem;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,59,59,0.3);
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: 1.8rem 0;
+    }
+    .skill-pill {
+      background: rgba(255,59,59,0.12);
+      padding: 0.5rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .skill-pill:hover {
+      background: var(--accent);
+      color: #0f0f0f;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .code-block {
+      background: #0a0a0e;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      border-left: 4px solid var(--accent);
+      overflow-x: auto;
+    }
+
+    /* projects grid */
+    .projects-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+      align-items: baseline;
+    }
+    .highlight-stats {
+      display: flex;
+      gap: 1.2rem;
+    }
+    .highlight-stats span {
+      background: rgba(255,59,59,0.15);
+      padding: 0.4rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 600;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .project-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 1.8rem;
+      padding: 1.6rem;
+      transition: all 0.3s var(--transition-smooth);
+      border: 1px solid var(--glass-border);
+    }
+    .project-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 20px 30px -12px rgba(255,59,59,0.3);
+    }
+    .thumb {
+      height: 160px;
+      background: linear-gradient(135deg, #ff3b3b30, #2a2a3a);
+      border-radius: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1.2rem;
+    }
+    .card-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+    .btn-demo, .btn-gh {
+      text-decoration: none;
+      padding: 0.4rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: 0.2s;
+    }
+    .btn-demo {
+      background: var(--accent);
+      color: #0f0f0f;
+    }
+    .btn-gh {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .btn-demo:hover, .btn-gh:hover {
+      filter: brightness(1.1);
+      transform: scale(0.96);
+    }
+
+    /* contact */
+    .contact-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3rem;
+    }
+    .contact-left, .contact-right {
+      flex: 1;
+    }
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: rgba(20,20,30,0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: 2rem;
+      color: white;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255,59,59,0.2);
+    }
+    .submit-btn {
+      background: var(--accent);
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 3rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #0f0f0f;
+    }
+    .submit-btn.loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .form-feedback {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all 0.8s var(--transition-smooth);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    @media (max-width: 850px) {
+      .hero-grid { flex-direction: column; text-align: center; }
+      .hero-left { text-align: center; }
+      .btn-group { justify-content: center; }
+      .social-links { justify-content: center; }
+      .container { padding: 0 1.5rem; }
+      .nav-container { flex-direction: column; gap: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">OMKAR.dev</div>
+    <ul class="nav-links">
+      <li><a href="#home" class="nav-link">Home</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+      <li><a href="#projects" class="nav-link">Projects</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-left reveal">
+        <h1>Omkar <span class="gradient-text">Marennavaromu</span></h1>
+        <div class="type-wrapper">
+          <span id="typed-text"></span><span class="cursor">|</span>
+        </div>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); max-width: 500px;">2–3 years experience building modern web & AI products. Full Stack Developer crafting high-impact solutions.</p>
+        <div class="btn-group">
+          <button class="btn-primary" id="downloadCVBtn"><i class="fas fa-download"></i> DOWNLOAD CV</button>
+          <button class="btn-secondary" id="scrollProjectsBtn">✨ View Projects</button>
+        </div>
+        <div class="social-links">
+          <a href="https://github.com/omkarmarennavaromu-hue" target="_blank"><i class="fab fa-github"></i></a>
+          <a href="https://instagram.com/07_omya_650" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="hero-right reveal">
+        <div class="avatar-card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%2312121a'/%3E%3Ccircle cx='150' cy='120' r='45' fill='%23ff3b3b'/%3E%3Cpath d='M90 200 L210 200 L190 260 L110 260 Z' fill='%23ff6b6b'/%3E%3Ccircle cx='115' cy='110' r='5' fill='white'/%3E%3Ccircle cx='185' cy='110' r='5' fill='white'/%3E%3Cpath d='M130 150 Q150 170 170 150' stroke='white' fill='none' stroke-width='4'/%3E%3C/svg%3E" alt="anime-avatar">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <h2>About / Code DNA</h2>
+      <div class="about-grid">
+        <div class="about-left reveal">
+          <p style="font-size: 1.2rem;">I architect full-stack experiences with <strong>precision and soul</strong>. Over 2–3 years, I've delivered high-performance apps, collaborated with clients, and turned ideas into scalable products.</p>
+          <div class="stat-badge">
+            <div class="stat-card"><i class="fas fa-code"></i> 32+ Projects</div>
+            <div class="stat-card"><i class="fas fa-users"></i> 2 Clients</div>
+          </div>
+          <div class="skills">
+            <span class="skill-pill">JavaScript</span><span class="skill-pill">React</span><span class="skill-pill">Next.js</span>
+            <span class="skill-pill">Tailwind</span><span class="skill-pill">TypeScript</span><span class="skill-pill">Prisma</span><span class="skill-pill">AI</span>
+          </div>
+        </div>
+        <div class="about-right reveal">
+          <div class="code-block" id="codeBlock">
+            <pre style="color:#cfcfcf;">const developer = {
+  name: "Omkar",
+  username: "omkarmarennavaromu-hue",
+  role: "Full Stack Developer",
+  experience: "2-3 years",
+  projects: "32+",
+  clients: "2",
+  skills: ["JavaScript", "React", "AI"],
+  passion: "Building impactful products"
+};<span id="codeCursor" style="background:#ff3b3b; display:inline-block; width:2px; height:1.2rem; margin-left:2px;"></span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="container">
+      <div class="projects-header">
+        <h2>Featured Work</h2>
+        <div class="highlight-stats">
+          <span><i class="fas fa-rocket"></i> 32+ Projects</span>
+          <span><i class="fas fa-handshake"></i> 2 Clients</span>
+        </div>
+      </div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <h2>Connect</h2>
+      <div class="contact-grid">
+        <div class="contact-left reveal">
+          <div class="contact-detail"><i class="fas fa-envelope fa-fw" style="font-size: 1.6rem; color:#ff3b3b;"></i> <span>omkarmarennavaromu@gmail.com</span></div>
+          <div class="contact-detail"><i class="fas fa-phone-alt fa-fw" style="font-size: 1.6rem; color:#ff3b3b;"></i> <span>9538626167</span></div>
+          <div class="contact-detail"><i class="fas fa-map-marker-alt fa-fw" style="font-size: 1.6rem; color:#ff3b3b;"></i> <span>Hukkeri, Belgavi</span></div>
+          <div class="social-links" style="margin-top: 1.5rem;">
+            <a href="https://github.com/omkarmarennavaromu-hue" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="https://instagram.com/07_omya_650" target="_blank"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="contact-right reveal">
+          <form id="contactForm">
+            <input type="text" id="name" placeholder="Your Name" required>
+            <input type="email" id="email" placeholder="Email" required style="margin-top: 1rem;">
+            <textarea rows="4" id="message" placeholder="Message" required style="margin-top: 1rem;"></textarea>
+            <button type="submit" class="submit-btn" id="submitFormBtn">Send Message →</button>
+            <div id="formFeedback" class="form-feedback"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>© 2025 Omkar — Full Stack Alchemist • premium craft</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+<script>
+  (function() {
+    // ========== 1. PARTICLES (canvas) ==========
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    function initParticles() {
+      particles = [];
+      let count = Math.min(90, Math.floor(window.innerWidth / 15));
+      for(let i=0; i<count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 2.5 + 1,
+          alpha: Math.random() * 0.5 + 0.2,
+          speedX: (Math.random() - 0.5) * 0.3,
+          speedY: (Math.random() - 0.5) * 0.2
+        });
+      }
+    }
+    function drawParticles() {
+      if(!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff3b3b';
+      for(let p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255, 59, 59, ${p.alpha * 0.6})`;
+        ctx.fill();
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if(p.x < 0) p.x = canvas.width;
+        if(p.x > canvas.width) p.x = 0;
+        if(p.y < 0) p.y = canvas.height;
+        if(p.y > canvas.height) p.y = 0;
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+    resizeCanvas();
+    initParticles();
+    drawParticles();
+
+    // ========== 2. TYPING ANIMATION ==========
+    const phrases = ["Problem Solver", "Code Explorer", "AI Explorer", "Innovator"];
+    let i = 0, j = 0, isDeleting = false;
+    const typedSpan = document.getElementById("typed-text");
+    function type() {
+      let current = phrases[i];
+      if(isDeleting) {
+        typedSpan.innerText = current.substring(0, j-1);
+        j--;
+      } else {
+        typedSpan.innerText = current.substring(0, j+1);
+        j++;
+      }
+      if(!isDeleting && j === current.length) {
+        isDeleting = true;
+        setTimeout(type, 1800);
+        return;
+      }
+      if(isDeleting && j === 0) {
+        isDeleting = false;
+        i = (i+1) % phrases.length;
+        setTimeout(type, 250);
+        return;
+      }
+      setTimeout(type, isDeleting ? 50 : 100);
+    }
+    type();
+
+    // code cursor blink
+    const codeCursor = document.getElementById('codeCursor');
+    if(codeCursor) setInterval(() => codeCursor.style.opacity = codeCursor.style.opacity === '0' ? '1' : '0', 550);
+
+    // ========== 3. PROJECTS DATA ==========
+    const projectsArr = [
+      { title: "E‑commerce Platform", desc: "Next.js + Stripe, full cart flow.", thumb: "🛍️", live: "#", github: "https://github.com/omkarmarennavaromu-hue/ecom" },
+      { title: "Weather Dashboard", desc: "Live forecasts, animated glass UI.", thumb: "🌦️", live: "#", github: "https://github.com/omkarmarennavaromu-hue/weather" },
+      { title: "Social Analytics", desc: "Engagement metrics & charts.", thumb: "📈", live: "#", github: "https://github.com/omkarmarennavaromu-hue/social-analytics" },
+      { title: "Blog CMS", desc: "Markdown editor + preview.", thumb: "📝", live: "#", github: "https://github.com/omkarmarennavaromu-hue/blog-cms" },
+      { title: "Task Manager", desc: "Drag & drop productivity suite.", thumb: "✅", live: "#", github: "https://github.com/omkarmarennavaromu-hue/taskflow" }
+    ];
+    const grid = document.getElementById("projectsGrid");
+    projectsArr.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "project-card reveal";
+      card.innerHTML = `
+        <div class="thumb">${p.thumb}</div>
+        <h3>${p.title}</h3>
+        <p style="color:#bbb;">${p.desc}</p>
+        <div class="card-buttons">
+          <a href="${p.live}" class="btn-demo" target="_blank">Live Demo</a>
+          <a href="${p.github}" class="btn-gh" target="_blank">GitHub</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // ========== 4. DOWNLOAD CV (fake) ==========
+    document.getElementById("downloadCVBtn").addEventListener("click", () => {
+      const content = `Omkar Marennavaromu\nFull Stack Developer\nExp: 2-3 years | Projects: 32+ | Clients: 2\nSkills: JavaScript, React, Next.js, Tailwind, TypeScript, Prisma, AI\nEmail: omkarmarennavaromu@gmail.com\nPhone: 9538626167`;
+      const blob = new Blob([content], {type: "text/plain"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Omkar_CV.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("scrollProjectsBtn").addEventListener("click", () => {
+      document.getElementById("projects").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // ========== 5. FORM SUBMIT with loading ==========
+    const form = document.getElementById("contactForm");
+    const submitBtn = document.getElementById("submitFormBtn");
+    const feedback = document.getElementById("formFeedback");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitBtn.classList.add("loading");
+      submitBtn.innerText = "Sending...";
+      setTimeout(() => {
+        submitBtn.classList.remove("loading");
+        submitBtn.innerText = "Send Message →";
+        feedback.innerHTML = '<span style="color:#7aff7a;">✓ Message delivered! (preview)</span>';
+        form.reset();
+        setTimeout(() => feedback.innerHTML = '', 3000);
+      }, 800);
+    });
+
+    // ========== 6. SCROLL REVEAL + ACTIVE NAV ==========
+    const revealItems = document.querySelectorAll(".reveal");
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(e.isIntersecting) e.target.classList.add("active");
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -30px 0px" });
+    revealItems.forEach(el => obs.observe(el));
+
+    // spy active nav
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+    function updateActive() {
+      let current = "";
+      const scrollPos = window.scrollY + 200;
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const height = sec.clientHeight;
+        if(scrollPos >= top && scrollPos < top+height) current = sec.getAttribute("id");
+      });
+      navLinks.forEach(link => {
+        link.classList.remove("active");
+        if(link.getAttribute("href") === `#${current}`) link.classList.add("active");
+      });
+    }
+    window.addEventListener("scroll", updateActive);
+    updateActive();
+    navLinks.forEach(link => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const id = link.getAttribute("href").slice(1);
+        document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    // ========== 7. parallax hero on mouse ==========
+    document.addEventListener("mousemove", (e) => {
+      const avatar = document.querySelector(".avatar-card");
+      if(avatar) {
+        const speed = 0.02;
+        const x = (window.innerWidth / 2 - e.clientX) * speed;
+        const y = (window.innerHeight / 2 - e.clientY) * speed;
+        avatar.style.transform = `translate(${x * -0.5}px, ${y * -0.3}px)`;
+      }
+    });
+  })();
+</script>
+</body>
+</html>
+```
